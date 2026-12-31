@@ -1,0 +1,17 @@
+partdown 3
+part "Swivel plate" {
+  material "PETG"
+  color "#8f4025"
+  made by print
+  or made by machine, material "6061-T6"
+  // Floor of the camera head; turns on the neck's rim
+  sketch round_plan on xy { round = circle(d: 50 mm) }
+  round = extrude(round_plan, 3 mm)
+  sketch square_plan on xy { square = rect(52 mm, 36 mm, corner: 2 mm) }
+  square = extrude(square_plan, 3 mm)
+  // Hole for the camera's flat cable and the wires
+  sketch hole_plan on xy(3 mm) { hole = rect(20 mm, 6 mm, center: [0, 8 mm]) }
+  hole = cut(hole_plan, 3 mm)
+  frame under = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame top = place(origin: [0, 0, 3 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,15 @@
+partdown 3
+part "Wide camera" {
+  color "#2c5f4a"
+  mass 4 g
+  bought
+  designation "Raspberry Pi Camera Module 3 NoIR Wide"
+  // rough: 25 x 24 x 12.4 mm overall from the maker; the lens is drawn in the middle
+  sketch board_plan on xy(-12.4 mm) { board = rect(25 mm, 24 mm, corner: 2 mm) }
+  board = extrude(board_plan, 3 mm)
+  sketch lens_plan on xy(-12.4 mm) { lens = circle(d: 11 mm) }
+  lens = extrude(lens_plan, 12.4 mm)
+  color lens.sides "#1f2123"
+  color lens.end "#1f2123"
+  frame front = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

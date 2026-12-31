@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DUM-ET phone control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--shell:#c4633f;--deep:#8f4025;--cream:#f4ecdc;--ink:#26190f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--shell);color:var(--ink);font:600 16px/1.25 Barlow,"Avenir Next","Helvetica Neue",sans-serif;overflow:hidden;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+main{height:100%;max-width:640px;margin:auto;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr)}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;color:#fff}
+h1{font-size:20px;font-weight:700;margin:0}
+header span{font-size:15px}
+#eye{touch-action:none;cursor:grab;position:relative;background:#1c1512;aspect-ratio:1.866;width:100%;overflow:hidden}
+#view{display:block;width:100%;height:100%}
+#mid{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;pointer-events:none}
+#say{position:absolute;left:0;right:0;bottom:10px;text-align:center;pointer-events:none}
+#say b{display:inline-block;background:var(--ink);color:#fff;font-weight:600;font-size:15px;padding:6px 12px;border-radius:8px}
+#say b:empty{display:none}
+#turn{display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--cream)}
+#turn label{flex:none;font-size:15px}
+#pan{flex:1;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;touch-action:none}
+#pan::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#cdbd9f 49.4%,var(--ink) 49.4% 50.6%,#cdbd9f 50.6%)}
+#pan::-moz-range-track{height:8px;border-radius:4px;background:#cdbd9f}
+#pan::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--shell);border:3px solid #fff;box-shadow:0 0 0 1px var(--deep)}
+#pan::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--shell);border:3px solid #fff}
+#read{background:var(--deep);color:#fff;padding:8px 16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#far{font-size:32px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+#read small{font-size:15px;font-weight:500}
+#keys{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;padding:14px 16px max(14px,env(safe-area-inset-bottom,0px));align-items:center}
+#pad{position:relative;width:100%;max-width:min(260px,42vh);aspect-ratio:1;justify-self:center;border-radius:50%;background:var(--cream);touch-action:none;cursor:grab;box-shadow:inset 0 0 0 10px #e2d5bd}
+#pad svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:36%;height:36%;margin:-18%;border-radius:50%;background:var(--ink);pointer-events:none}
+#side{display:grid;gap:9px;align-content:center}
+button{font:inherit;color:var(--ink);background:var(--cream);border:0;border-radius:12px;min-height:56px;padding:6px 8px;touch-action:none;cursor:pointer;box-shadow:0 3px 0 var(--deep)}
+button:active,button.on{transform:translateY(2px);box-shadow:0 1px 0 var(--deep)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);border-radius:12px;overflow:hidden;background:var(--cream);box-shadow:0 3px 0 var(--deep)}
+.three button{box-shadow:none;border-radius:0;padding:4px;transform:none}
+.three button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (orientation:portrait) and (max-height:620px){#keys{padding-block:8px}#side{gap:6px}button{min-height:40px}#pan{height:36px}#far{font-size:26px}#read{padding-block:4px}header{padding-block:6px}}
+@media (orientation:landscape) and (max-height:520px){
+ main{max-width:none;display:block;position:relative}
+ #eye{position:absolute;inset:0;aspect-ratio:auto;height:100%}
+ header{position:absolute;top:0;left:0;right:0;z-index:1;text-shadow:0 1px 3px #000}
+ #read{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;border-radius:10px;padding:4px 14px}
+ #read small{display:none}#far{font-size:26px}
+ #keys{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
+ #pad{width:170px;opacity:.9;pointer-events:auto}#side{width:190px;pointer-events:auto}
+ #turn{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:12px;width:min(38vw,340px);border-radius:12px}#turn label{display:none}
+ #side{gap:7px}button{min-height:42px}#say{bottom:64px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>DUM-ET</h1><span>Demo room · battery <span id="bat">82%</span></span></header>
+<div id="eye">
+ <canvas id="view" role="img" aria-label="Robot's view of a pretend living room, from 8 inches off the floor"></canvas>
+ <svg id="mid" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="#000" stroke-width="4" opacity=".4"/><circle cx="13" cy="13" r="10" fill="none" stroke="#fff" stroke-width="1.8"/></svg>
+ <div id="say" role="status"><b id="msg"></b></div>
+</div>
+<div id="turn"><label for="pan">Turn camera</label><input id="pan" type="range" min="-80" max="80" value="0" step="1" aria-label="Turn the camera left or right"></div>
+<div id="read"><span id="far">0 ft 0 in</span><small>to whatever is in the middle</small></div>
+<section id="keys" aria-label="Controls">
+ <div id="pad" tabindex="0" role="group" aria-label="Walking pad. Drag, or use the arrow keys. Let go to stop.">
+  <svg viewBox="0 0 200 200"><g fill="#c4633f"><path d="M100 20l13 18H87zM100 180l13-18H87z"/><path d="M20 100l18-13v26zM180 100l-18-13v26z"/></g></svg>
+  <div id="knob"></div>
+ </div>
+ <div id="side">
+  <div class="two"><button id="left" aria-label="Step left">‹ Step</button><button id="right" aria-label="Step right">Step ›</button></div>
+  <div class="three" role="group" aria-label="Look"><button id="down" aria-pressed="false">Down</button><button id="level" aria-pressed="true">Level</button><button id="up" aria-pressed="false">Up</button></div>
+  <button id="sit">Stop and sit</button>
+ </div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),TAU=Math.PI*2,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+// Metres. Numbers from the DUM-ET drawing, except the speeds, which are guesses.
+const LENS=.202,SIT=.085,SPEED=.15,TURN=.8,TILT=.2,BODY=.2,RAD=Math.PI/180;
+// Camera sits 6 in behind the nose, so 16 in from the camera is 10 in from the nose
+const GAP=.406,EYE=.0185,ASIDE=10;
+// Pretend room: x0,y0,z0, x1,y1,z1, colour
+const ROOM=[[-2.4,-2,0],[2.4,2.7,2.5]];
+const BOX=[
+ [-1.5,1.85,.1,.7,2.65,.42,'#2f6f73'],[-1.5,2.4,.42,.7,2.65,.85,'#2f6f73'],
+ [-1.7,1.85,.1,-1.5,2.65,.6,'#275e62'],[.7,1.85,.1,.9,2.65,.6,'#275e62'],
+ [-1.65,1.95,0,-1.55,2.05,.1,'#3b2a1d'],[.75,1.95,0,.85,2.05,.1,'#3b2a1d'],
+ [-.9,.55,.36,.3,1.15,.41,'#a9743f'],
+ [-.86,.59,0,-.8,.65,.36,'#6f4a28'],[.2,.59,0,.26,.65,.36,'#6f4a28'],[-.86,1.05,0,-.8,1.11,.36,'#6f4a28'],[.2,1.05,0,.26,1.11,.36,'#6f4a28'],
+ [1.95,.2,0,2.4,1.5,1.7,'#e8dcc4'],[1.3,-.5,0,1.65,-.15,.3,'#c89b63'],
+ [-2.3,-.9,0,-1.95,-.55,.32,'#b5512f'],[-2.17,-.77,.32,-2.08,-.68,1,'#4d6b38']
+];
+const BALL=[.72,.35,.11,.11];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+
+// Where does a straight line from o along d first hit something?
+function hit(o,d,floorOnly){
+ let best=1e9;
+ const slab=(a,b,inside)=>{let n=-1e9,f=1e9;for(let i=0;i<3;i++){const v=Math.abs(d[i])<1e-9?1e-9:d[i],p=(a[i]-o[i])/v,q=(b[i]-o[i])/v;n=Math.max(n,Math.min(p,q));f=Math.min(f,Math.max(p,q))}
+  return inside?f:(n<f&&n>0?n:1e9)};
+ best=slab(ROOM[0],ROOM[1],true);
+ for(const b of BOX)best=Math.min(best,slab(b.slice(0,3),b.slice(3,6)));
+ const c=[0,1,2].map(i=>o[i]-BALL[i]),B=c[0]*d[0]+c[1]*d[1]+c[2]*d[2],C=c[0]**2+c[1]**2+c[2]**2-BALL[3]**2,q=B*B-C;
+ if(q>0){const t=-B-Math.sqrt(q);if(t>0)best=Math.min(best,t)}
+ return best}
+// Is there room for the robot's body here?
+function free(x,y){
+ if(x-BODY<ROOM[0][0]||x+BODY>ROOM[1][0]||y-BODY<ROOM[0][1]||y+BODY>ROOM[1][1])return false;
+ if(Math.hypot(x-BALL[0],y-BALL[1])<BODY+BALL[3])return false;
+ return !BOX.some(b=>b[2]<.17&&Math.hypot(x-clamp(x,b[0],b[3]),y-clamp(y,b[1],b[4]))<BODY)}
+
+const s={x:-.1,y:-1.5,a:.06,p:0,z:LENS,look:0,sit:false,bat:82,walk:0,pan:0,panTo:0,...(window.claude?.hot?.data||{})};
+const want={f:0,t:0,s:0};
+window.claude?.hot?.snapshot?.(()=>({x:s.x,y:s.y,a:s.a,bat:s.bat,panTo:s.panTo}));
+
+// Drawing
+const cv=$('view'),gl=cv.getContext('webgl',{antialias:false});let U,draw=()=>{};
+if(!gl)$('msg').textContent='This browser can’t draw the room';
+else{
+ const N=BOX.length,vs='attribute vec2 q;varying vec2 v;void main(){v=q;gl_Position=vec4(q,0.,1.);}';
+ const fs=`precision highp float;varying vec2 v;uniform vec3 P,R,W,F,A[${N}],B[${N}],C[${N}];uniform vec2 T,Q;
+ const vec3 r0=vec3(${ROOM[0].map(n=>n.toFixed(3))}),r1=vec3(${ROOM[1].map(n=>n.toFixed(3))});const vec4 S=vec4(${BALL.map(n=>n.toFixed(3))});const vec3 L=vec3(-1.3,-.3,2.3);
+ float rnd(float n){return fract(sin(n*91.7)*4375.5);}
+ float ball(vec3 o,vec3 d){vec3 c=o-S.xyz;float b=dot(c,d),q=b*b-dot(c,c)+S.w*S.w;if(q<0.)return 1e9;float t=-b-sqrt(q);return t>0.?t:1e9;}
+ // The robot's own top: spot under this line of sight, x right and y forward from its middle
+ vec2 own(float k){vec2 a=vec2(v.x*T.x*k,k+${EYE});return vec2(a.x*Q.x+a.y*Q.y,a.y*Q.x-a.x*Q.y);}
+ void main(){
+  if(v.y<0.){float w=-v.y*T.y;vec2 a=own(.087/w);a.x=abs(a.x);float y=abs(a.y);
+   if(length(vec2(a.x,max(y-.11,0.)))<mix(.075,.06,min(y/.11,1.))||length(vec2(a.x-.055,y-.13))<.019||length(vec2(a.x-.07,y))<.019){gl_FragColor=vec4(.87,.84,.77,1.);return;}}
+  vec3 d=normalize(F+R*v.x*T.x+W*v.y*T.y),i=1./d,n,c;
+  vec3 a=(r0-P)*i,b=(r1-P)*i,m=max(a,b);float t=min(m.x,min(m.y,m.z));vec3 h=P+d*t;
+  if(t==m.z){n=vec3(0,0,-sign(d.z));
+   if(d.z<0.){float k=floor(h.x/.13),g=fract(h.x/.13),e=fract((h.y+rnd(k)*1.3)/1.1);
+    c=mix(vec3(.66,.44,.26),vec3(.78,.55,.34),rnd(k+floor((h.y+rnd(k)*1.3)/1.1)*7.));
+    c*=1.-.35*(step(g,.03)+step(e,.006));
+    vec2 u=abs(h.xy-vec2(-.3,.75))-vec2(1.25,.75);float z=max(u.x,u.y);
+    if(z<0.)c=z>-.07?vec3(.93,.87,.76):vec3(.72,.29,.22);}
+   else c=vec3(.95);}
+  else{bool x=t==m.x;n=x?vec3(-sign(d.x),0,0):vec3(0,-sign(d.y),0);c=vec3(.90,.80,.62);
+   if(h.z<.1)c=vec3(.97);
+   if(x&&d.x<0.&&abs(h.y-.7)<.62&&abs(h.z-1.45)<.62){vec2 w=abs(vec2(h.y-.7,h.z-1.45));
+    c=max(w.x,w.y)>.56||min(w.x,w.y)<.02?vec3(1.):mix(vec3(.62,.82,.92),vec3(.35,.62,.85),(h.z-.9)/1.1);gl_FragColor=vec4(c,1.);return;}
+   if(!x&&d.y>0.&&abs(h.x+.4)<.5&&abs(h.z-1.5)<.33){vec2 w=abs(vec2(h.x+.4,h.z-1.5))-vec2(.46,.29);c=max(w.x,w.y)>0.?vec3(.2,.14,.1):h.z<1.42+.09*sin(h.x*7.)?vec3(.27,.42,.36):vec3(.95,.75,.5);}}
+  for(int j=0;j<${N};j++){a=(A[j]-P)*i;b=(B[j]-P)*i;vec3 lo=min(a,b);m=max(a,b);float e=max(lo.x,max(lo.y,lo.z)),f=min(m.x,min(m.y,m.z));
+   if(e<f&&e>0.&&e<t){t=e;n=e==lo.x?vec3(-sign(d.x),0,0):e==lo.y?vec3(0,-sign(d.y),0):vec3(0,0,-sign(d.z));c=C[j];h=P+d*t;
+    if(j==11&&n.x!=0.){float g=fract(h.z/.34);if(g>.09){float k=floor(h.y/.045)+floor(h.z/.34)*31.;c=g<.62+.25*rnd(k)?mix(vec3(.72,.3,.2),vec3(.2,.42,.45),rnd(k+3.))*(.7+.5*rnd(k+9.)):vec3(.3,.22,.15);}}
+    if(j==12&&abs(n.z)<.5&&abs(h.x-1.475)<.03)c=vec3(.88,.8,.62);}}
+  float q=ball(P,d);if(q<t){t=q;h=P+d*t;n=normalize(h-S.xyz);c=abs(n.z*.8+n.x*.5)<.18?vec3(.97):vec3(.13,.38,.72);}
+  h=P+d*t;vec3 l=L-h;float g=length(l);l/=g;vec3 o=h+n*.003,k=1./l;float sh=1.;
+  for(int j=0;j<${N};j++){a=(A[j]-o)*k;b=(B[j]-o)*k;vec3 lo=min(a,b);m=max(a,b);float e=max(lo.x,max(lo.y,lo.z)),f=min(m.x,min(m.y,m.z));if(e<f&&f>0.&&e<g)sh=0.;}
+  if(ball(o,l)<g)sh=0.;
+  c*=.52+.12*n.z+.62*sh*max(dot(n,l),0.);
+  c*=1.-.22*dot(v,v)*.6;gl_FragColor=vec4(c,1.);}`;
+ const pr=gl.createProgram();
+ for(const [ty,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(ty);gl.shaderSource(h,src);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(pr,h)}
+ gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.bindAttribLocation(pr,0,'q');gl.linkProgram(pr);gl.useProgram(pr);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ U=n=>gl.getUniformLocation(pr,n);
+ gl.uniform3fv(U('A'),BOX.flatMap(b=>b.slice(0,3)));gl.uniform3fv(U('B'),BOX.flatMap(b=>b.slice(3,6)));gl.uniform3fv(U('C'),BOX.flatMap(b=>rgb(b[6])));
+ const u=Object.fromEntries(['P','R','W','F','T','Q'].map(n=>[n,U(n)]));
+ const size=()=>{const w=cv.clientWidth||1,h=cv.clientHeight||1,k=Math.min(Math.max(2,Math.min(devicePixelRatio||1,3)),Math.sqrt(1.3e6/w/h));cv.width=Math.round(cv.clientWidth*k);cv.height=Math.round(cv.clientHeight*k);gl.viewport(0,0,cv.width,cv.height)};
+ const ro=new ResizeObserver(size);ro.observe(cv);size();
+ draw=c=>{gl.uniform2f(u.Q,Math.cos(s.pan*RAD),Math.sin(s.pan*RAD));gl.uniform3fv(u.P,c.o);gl.uniform3fv(u.R,c.r);gl.uniform3fv(u.W,c.u);gl.uniform3fv(u.F,c.f);
+  gl.uniform2f(u.T,1.235,1.235*cv.height/cv.width);gl.drawArrays(gl.TRIANGLES,0,3)};
+}
+
+// Lens position and directions
+function cam(){const g=s.a+s.pan*RAD,ca=Math.cos(g),sa=Math.sin(g),cp=Math.cos(s.p),sp=Math.sin(s.p),r=[ca,-sa,0],f=[sa*cp,ca*cp,sp];
+ const bob=s.moving?Math.sin(s.walk*TAU)*.0025:0;
+ return{o:[s.x+sa*EYE,s.y+ca*EYE,s.z+bob],r,f,u:[-sa*sp,-ca*sp,cp]}}
+
+let last=0,note=0,shown='',tick=0;
+const say=(m,ms=1800)=>{$('msg').textContent=m;note=performance.now()+ms};
+function feet(m){if(m<.2)return'Too close';if(m>8)return'Too far';const i=Math.round(m/.0254);return`${Math.floor(i/12)} ft ${i%12} in`}
+function step(now){
+ const dt=Math.min(.05,(now-last)/1000||0);last=now;
+ s.p+=(s.look*TILT-s.p)*Math.min(1,dt*6);s.z+=((s.sit?LENS-SIT:LENS)-s.z)*Math.min(1,dt*4);
+ s.pan+=clamp(s.panTo-s.pan,-150*dt,150*dt);
+ let c=cam(),ahead=hit(c.o,c.f);
+ let f=s.sit?0:want.f,t=s.sit?0:want.t,sd=s.sit?0:want.s;
+ if(f>0){if(Math.abs(s.pan)>ASIDE){f*=.5;say('Camera is turned: slow, and no automatic stop',600)}else if(ahead<GAP){f=0;say('Stopped: something is close ahead',600)}}
+ s.moving=!!(f||t||sd);
+ s.a+=t*TURN*dt;
+ const dx=(Math.sin(s.a)*f+Math.cos(s.a)*sd)*SPEED*dt,dy=(Math.cos(s.a)*f-Math.sin(s.a)*sd)*SPEED*dt;
+ if(dx||dy){if(free(s.x+dx,s.y+dy)){s.x+=dx;s.y+=dy}else say('Blocked: a leg would touch something',600)}
+ if(s.moving){s.walk+=dt*1.5;s.bat=Math.max(1,s.bat-dt*100/2700)}
+ c=cam();ahead=hit(c.o,c.f);
+ draw(c);
+ if(now-tick>120){tick=now;const w=feet(ahead);if(w!==shown)$('far').textContent=shown=w;$('bat').textContent=Math.round(s.bat)+'%';if(note&&now>note){$('msg').textContent='';note=0}}
+ requestAnimationFrame(step)}
+
+// Controls. Everything that moves the robot works only while it is held.
+const pad=$('pad'),knob=$('knob');let padId=null;
+function drag(e){const r=pad.getBoundingClientRect(),R=r.width/2;let x=(e.clientX-r.left-R)/(R*.64),y=-(e.clientY-r.top-R)/(R*.64);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}
+ const z=v=>Math.abs(v)<.22?0:Math.sign(v)*(Math.abs(v)-.22)/.78;want.f=z(y);want.t=z(x);knob.style.transform=`translate(${x*88}%,${-y*88}%)`;if(l>.3)stand()}
+function letGo(){padId=null;want.f=want.t=0;knob.style.transform=''}
+pad.addEventListener('pointerdown',e=>{if(padId!==null)return;padId=e.pointerId;try{pad.setPointerCapture(padId)}catch{}drag(e)});
+pad.addEventListener('pointermove',e=>{if(e.pointerId===padId)drag(e)});
+for(const n of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(n,e=>{if(e.pointerId===padId)letGo()});
+function hold(b,down,up){let id=null;const off=()=>{id=null;b.classList.remove('on');up()};
+ b.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;try{b.setPointerCapture(id)}catch{}b.classList.add('on');down()});
+ for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,e=>{if(e.pointerId===id)off()});
+ b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat){b.classList.add('on');down()}}});
+ b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')off()});b.addEventListener('blur',off);return off}
+const pan=$('pan'),setPan=v=>{v=clamp(Math.round(v),-80,80);if(Math.abs(v)<4)v=0;s.panTo=v;pan.value=v;pan.setAttribute('aria-valuetext',v?Math.abs(v)+' degrees '+(v<0?'left':'right'):'straight ahead')};
+pan.addEventListener('input',()=>setPan(+pan.value));setPan(s.panTo);
+// Dragging the picture turns the camera too
+const eye=$('eye');let grab=null;
+eye.addEventListener('pointerdown',e=>{if(grab)return;grab={id:e.pointerId,x:e.clientX,p:s.panTo};try{eye.setPointerCapture(e.pointerId)}catch{}});
+eye.addEventListener('pointermove',e=>{if(grab?.id===e.pointerId)setPan(grab.p-(e.clientX-grab.x)/eye.clientWidth*102)});
+for(const n of ['pointerup','pointercancel','lostpointercapture'])eye.addEventListener(n,e=>{if(grab?.id===e.pointerId)grab=null});
+const offs=[hold($('left'),()=>{stand();want.s=-1},()=>want.s=0),hold($('right'),()=>{stand();want.s=1},()=>want.s=0)];
+function stand(){if(s.sit)sit(false)}
+function sit(v){s.sit=v;$('sit').textContent=v?'Stand up':'Stop and sit'}
+$('sit').addEventListener('click',()=>{stop();sit(!s.sit)});
+[['down',-1],['level',0],['up',1]].forEach(([i,v],_,all)=>$(i).addEventListener('click',()=>{s.look=v;all.forEach(([j])=>$(j).setAttribute('aria-pressed',i===j))}));
+function stop(){letGo();offs.forEach(f=>f());held.clear()}
+const held=new Set(),map={ArrowUp:['f',1],w:['f',1],ArrowDown:['f',-1],s:['f',-1],ArrowLeft:['t',-1],a:['t',-1],ArrowRight:['t',1],d:['t',1],q:['s',-1],e:['s',1]};
+const keyed=()=>{want.f=want.t=want.s=0;held.forEach(k=>want[map[k][0]]+=map[k][1])};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.target===pan&&e.key.startsWith('Arrow'))return;const n={',':-5,'.':5}[e.key]; if(n)setPan(s.panTo+n);if(map[e.key]){e.preventDefault();stand();held.add(e.key);keyed()}});
+addEventListener('keyup',e=>{if(held.delete(e.key))keyed()});
+addEventListener('blur',stop);addEventListener('pagehide',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+addEventListener('contextmenu',e=>e.preventDefault());
+window.demo={s,want,setPan};
+requestAnimationFrame(step);
+}
+</script>
+</body>
+</html>

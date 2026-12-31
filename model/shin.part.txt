@@ -1,0 +1,23 @@
+partdown 3
+part "Shin" {
+  material "6061-T6"
+  color "#b9bdc1"
+  made by machine
+  or made by print, material "PETG"
+  param length = 113 mm in 100..140 mm "Knee to middle of foot"
+  // Two side plates grip the knee servo
+  sketch side_view on xz(23 mm) { side = slot(from: [0, 0], to: [44 mm, 0], width: 20 mm, end_width: 15 mm) }
+  side = extrude(side_view, 2 mm)
+  other_side = mirror(side, across: xz)
+  // Washers that keep the shin plates clear of the thigh plates
+  sketch washer_plan on xz(20.5 mm) { washer = circle(d: 16 mm) }
+  washer = extrude(washer_plan, 3 mm)
+  other_washer = mirror(washer, across: xz)
+  // Block that joins the plates to the tube
+  sketch block_plan on xz { block = rect(8 mm, 14 mm, center: [47 mm, 0], corner: 2 mm) }
+  block = extrude(block_plan, 50 mm, both: true)
+  // Lower shin
+  shin = tube(along: [[47 mm, 0, 0], [length, 0, 0]], d: 10 mm)
+  frame knee = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame foot = place(origin: [length, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

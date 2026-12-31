@@ -1,0 +1,28 @@
+partdown 3
+part "Swivel neck" {
+  material "PETG"
+  color "#e3ddd0"
+  made by print
+  or made by machine, material "6061-T6"
+  // why: it carries the head on a wide rim, so the small motor only turns it, and it is tall enough that a lifted knee never blocks the range sensor
+  sketch foot_plan on xy { foot = circle(d: 62 mm) }
+  foot = extrude(foot_plan, 4 mm)
+  sketch collar_plan on xy { collar = circle(d: 50 mm) }
+  collar = extrude(collar_plan, 46.2 mm)
+  // Open space under the turning plate, so the cables can swing
+  sketch swing_plan on xy(46.2 mm) { swing = circle(d: 42 mm) }
+  swing_room = cut(swing_plan, 5.4 mm)
+  // Seat for the motor; its ears rest on the two shelves
+  sketch ear_plan on xy(46.2 mm) { ears = rect(33 mm, 12.8 mm, center: [-5.5 mm, 0]) }
+  ear_room = cut(ear_plan, 12.4 mm)
+  sketch case_plan on xy(46.2 mm) { case = rect(23.4 mm, 12.8 mm, center: [-5.5 mm, 0]) }
+  case_room = cut(case_plan, 28.2 mm)
+  // Hollow underneath, to save weight
+  sketch hollow_plan on xy(14 mm) { hollow = circle(d: 42 mm) }
+  hollow = cut(hollow_plan, 14 mm)
+  // Way down into the body for the camera's flat cable and the wires
+  sketch cable_plan on xy(46.2 mm) { cables = rect(20 mm, 8 mm, center: [0, 12.5 mm]) }
+  cable_way = cut(cable_plan, 46.2 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame turn = place(origin: [0, 0, 46.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

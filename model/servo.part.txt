@@ -1,0 +1,15 @@
+partdown 3
+part "Leg servo" {
+  color "#3a3d40"
+  mass 64 g
+  bought
+  designation "Hiwonder HTD-45H"
+  // rough: 51 x 20 x 40 mm overall from a shop listing; where the shaft sits is a guess
+  sketch case_plan on xz { case = rect(51 mm, 20 mm, center: [-15.5 mm, 0], corner: 2 mm) }
+  case = extrude(case_plan, 35 mm, both: true)
+  // Output discs on both sides, so the joint is held from two sides
+  sketch horn_plan on xz { horn = circle(d: 18 mm) }
+  horns = extrude(horn_plan, 41 mm, both: true)
+  color horns.sides "#b9bdc1"
+  frame shaft = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

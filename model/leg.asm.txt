@@ -1,0 +1,14 @@
+partdown 3
+assembly "Leg" {
+  use bracket = part("hip_bracket.part")
+  use thigh_servo = part("servo.part")
+  use thigh = part("thigh.part")
+  use knee_servo = part("servo.part")
+  use shin = part("shin.part")
+  use foot = part("foot.part")
+  joint thigh_servo_mount = fixed(bracket.servo_seat, thigh_servo.shaft, same_way: true)
+  joint lift = revolute(bracket.thigh, thigh.hip_end, same_way: true, limit: -20..60 deg, at: 15.5 deg)
+  joint knee_servo_mount = fixed(thigh.knee, knee_servo.shaft, same_way: true)
+  joint knee = revolute(thigh.knee, shin.knee, same_way: true, limit: -148..-60 deg, at: -127.2 deg)
+  joint foot_fit = fixed(shin.foot, foot.centre, same_way: true)
+}

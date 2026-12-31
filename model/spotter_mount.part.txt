@@ -1,0 +1,26 @@
+partdown 3
+part "Spotter mount" {
+  material "PETG"
+  color "#c4633f"
+  made by print
+  or made by machine, material "6061-T6"
+  // Low wedge that holds the fixed wide camera with a night lamp on each side, all aimed forward and halfway up
+  sketch side_view on yz { side = polygon([[-17 mm, 0], [17 mm, 0], [17 mm, 34 mm], [12 mm, 34 mm], [-17 mm, 5 mm]], corner: [1 mm, 1 mm, 2 mm, 2 mm, 2 mm]) }
+  wedge = extrude(side_view, 90 mm, both: true)
+  frame slope = place(origin: [0, -2.5 mm, 19.5 mm], z: [0, -0.7071, 0.7071], x: [1, 0, 0])
+  sketch window_plan on slope {
+    window = circle(d: 13 mm)
+    lamps = repeat(circle(d: 20 mm), at: [[-30 mm, 0], [30 mm, 0]])
+  }
+  window = cut(window_plan, 4 mm)
+  // Room for the camera behind the face, open below so it goes in from underneath
+  frame inside = place(origin: [0, -0.73 mm, 17.73 mm], z: [0, -0.7071, 0.7071], x: [1, 0, 0])
+  sketch room_plan on inside { room = repeat(rect(26.6 mm, 25 mm), at: [[-30 mm, 0], [0, 0], [30 mm, 0]]) }
+  room = cut(room_plan, 14 mm)
+  sketch floor_plan on xy(12 mm) { floor = repeat(rect(26.6 mm, 22 mm), at: [[-30 mm, 2 mm], [0, 2 mm], [30 mm, 2 mm]]) }
+  floor = cut(floor_plan, 12 mm)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame lamp_l = place(origin: [30 mm, -2.08 mm, 19.08 mm], z: [0, -0.7071, 0.7071], x: [1, 0, 0])
+  frame lamp_r = place(origin: [-30 mm, -2.08 mm, 19.08 mm], z: [0, -0.7071, 0.7071], x: [1, 0, 0])
+  frame lens = place(origin: [0, -2.08 mm, 19.08 mm], z: [0, -0.7071, 0.7071], x: [1, 0, 0])
+}

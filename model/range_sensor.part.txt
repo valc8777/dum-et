@@ -1,0 +1,18 @@
+partdown 3
+part "Range sensor" {
+  color "#24272a"
+  mass 5 g
+  bought
+  designation "Benewake TF-Luna"
+  // Sizes from the maker's datasheet; z = 0 is the front of the two lenses
+  sketch body_plan on xy(-13.5 mm) { body = rect(26.5 mm, 21.25 mm, center: [0, -1.6 mm], corner: 4 mm) }
+  body = extrude(body_plan, 12 mm)
+  // Mounting ears
+  sketch ear_plan on xy(-13.5 mm) { ears = slot(from: [-15.25 mm, 0], to: [15.25 mm, 0], width: 4.5 mm) }
+  ears = extrude(ear_plan, 2 mm)
+  // One lens sends, the other receives
+  sketch lens_plan on xy(-13.5 mm) { lenses = repeat(circle(d: 10.4 mm), at: [[-5.25 mm, 0], [5.25 mm, 0]]) }
+  lenses = extrude(lens_plan, 13.5 mm)
+  color lenses.end "#5b2430"
+  frame front = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

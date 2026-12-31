@@ -1,0 +1,13 @@
+partdown 3
+part "Rubber foot" {
+  material "TPU" (density: 1200 kg/m3)
+  color "#4a4d50"
+  made by print
+  or made by mold
+  // Ball that slips over the end of the shin
+  sketch half_view on xz { half = path([0, -9 mm], arc([0, 9 mm], through: [9 mm, 0])) }
+  ball = revolve(half_view, axis: y)
+  sketch socket_plan on yz { socket = circle(d: 10 mm) }
+  socket = cut(socket_plan, 12 mm)
+  frame centre = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

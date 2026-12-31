@@ -1,0 +1,15 @@
+partdown 3
+part "Night lamp" {
+  color "#2b2430"
+  mass 21 g
+  bought
+  designation "Waveshare Infrared LED Board (B), 3 W, 850 nm"
+  // rough: the maker gives the weight but not the size; 25 x 24 x 12 mm is a guess
+  // Light that people and mosquitoes can't see but the night cameras can
+  sketch board_plan on xy(-12 mm) { board = rect(25 mm, 24 mm, corner: 2 mm) }
+  board = extrude(board_plan, 2 mm)
+  sketch lens_plan on xy(-12 mm) { lens = circle(d: 18 mm) }
+  lens = extrude(lens_plan, 12 mm)
+  color lens.end "#8a3b6b"
+  frame front = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

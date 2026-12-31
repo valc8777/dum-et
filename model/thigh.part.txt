@@ -1,0 +1,17 @@
+partdown 3
+part "Thigh" {
+  material "6061-T6"
+  color "#9a9fa4"
+  made by laser
+  or made by print, material "PETG"
+  param length = 90 mm in 85..110 mm "Thigh, joint to joint"
+  // Two side plates from the thigh servo to the knee servo
+  sketch side_view on xz(20.5 mm) { side = slot(from: [0, 0], to: [length - 24 mm, 0], width: 24 mm, end_width: 20 mm) }
+  side = extrude(side_view, 2 mm)
+  other_side = mirror(side, across: xz)
+  // Spacer that keeps the plates apart
+  sketch spacer_plan on xz { spacer = circle(d: 5 mm, center: [46 mm, 0]) }
+  spacer = extrude(spacer_plan, 44 mm, both: true)
+  frame hip_end = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame knee = place(origin: [length, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

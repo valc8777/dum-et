@@ -1,0 +1,26 @@
+partdown 3
+part "Tilting camera case" {
+  material "PETG"
+  color "#c4633f"
+  made by print
+  or made by machine, material "6061-T6"
+  // Small box around the camera; it tilts from a little below level to almost straight up
+  sketch case_plan on yz { case = rect(22 mm, 30 mm, corner: 3 mm) }
+  case = extrude(case_plan, 31 mm, both: true)
+  // Open at the back for the camera and its flat cable
+  frame back = place(origin: [0, 11 mm, 0], z: [0, 1, 0], x: [1, 0, 0])
+  sketch room_plan on back { room = rect(26 mm, 25 mm) }
+  room = cut(room_plan, 19.5 mm)
+  frame face = place(origin: [0, -11 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch window_plan on face { window = circle(d: 12 mm) }
+  window = cut(window_plan, 3 mm)
+  // Pin that turns in the left arm
+  sketch pin_plan on yz(-15.5 mm) { pin = circle(d: 4 mm) }
+  pin = extrude(pin_plan, 5.5 mm, down: true)
+  // Light that is meant to show when the camera is on
+  sketch light_plan on face { light = circle(d: 3 mm, center: [-11.5 mm, 10.5 mm]) }
+  light = extrude(light_plan, 0.8 mm)
+  color light.end "#5fd38a"
+  frame axis = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 0, 1])
+  frame lens = place(origin: [0, -10.4 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

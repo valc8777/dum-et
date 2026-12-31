@@ -1,0 +1,34 @@
+partdown 3
+part "Level box and arms" {
+  material "PETG"
+  color "#c4633f"
+  made by print
+  or made by machine, material "6061-T6"
+  // why: the range sensor sits in this level box, not in the tilting camera, so it keeps watching the way ahead while the camera looks up
+  sketch box_plan on xy { box = rect(52 mm, 36 mm, corner: 2 mm) }
+  box = extrude(box_plan, 27.5 mm)
+  // Room for the range sensor, open below so everything slides in from underneath
+  sketch low_plan on xy(24.5 mm) { low = rect(42 mm, 30 mm, center: [0, -1 mm]) }
+  low_room = cut(low_plan, 24.5 mm)
+  // Way up to the camera for its flat cable and the motor wires
+  sketch cable_plan on xy(27.5 mm) { cables = rect(20 mm, 7 mm, center: [0, 10.5 mm]) }
+  cable_way = cut(cable_plan, 27.5 mm)
+  // Two arms hold the camera between them; the right one also holds the tilt motor
+  sketch motor_arm_plan on xy(27.5 mm) { motor_arm = rect(6 mm, 20 mm, center: [22.6 mm, 0]) }
+  motor_arm = extrude(motor_arm_plan, 35 mm)
+  sketch pin_arm_plan on xy(27.5 mm) { pin_arm = rect(5 mm, 20 mm, center: [-19 mm, 0]) }
+  pin_arm = extrude(pin_arm_plan, 30 mm)
+  frame motor_side = place(origin: [25.6 mm, 0, 50 mm], z: [1, 0, 0], x: [0, 0, 1])
+  sketch motor_plan on motor_side { motor = rect(23.4 mm, 12.8 mm, center: [-5.5 mm, 0]) }
+  motor_hole = cut(motor_plan, 6 mm)
+  sketch pin_plan on motor_side { pin = circle(d: 4.2 mm) }
+  pin_hole = cut(pin_plan, 50 mm)
+  // Openings for the sensor's two lenses
+  frame face = place(origin: [0, -18 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+  sketch window_plan on face { eyes = repeat(circle(d: 11 mm), at: [[-5.25 mm, 14.75 mm], [5.25 mm, 14.75 mm]]) }
+  windows = cut(window_plan, 3 mm)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame range = place(origin: [0, -17.3 mm, 14.75 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame tilt = place(origin: [0, 0, 50 mm], z: [-1, 0, 0], x: [0, 0, 1])
+  frame motor_seat = place(origin: [15.5 mm, 0, 50 mm], z: [-1, 0, 0], x: [0, 0, 1])
+}

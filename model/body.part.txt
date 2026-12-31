@@ -1,0 +1,30 @@
+partdown 3
+part "Body" {
+  material "PETG"
+  color "#e3ddd0"
+  // The planned weight with battery, electronics, video board, wiring and six hip servos inside, not the weight of this solid
+  mass 2330 g
+  made by print
+  or made by thermoform, material "ABS"
+  param long = 110 mm in 100..150 mm "Middle to end circles"
+  param thick = 50 mm in 46..70 mm "Body thickness"
+  // rough: a solid stand-in for a hollow cover over a metal tray
+  sketch pod_plan on xy(65 mm) {
+    front = slot(from: [0, 0], to: [0, -long], width: 150 mm, end_width: 120 mm)
+    rear = slot(from: [0, 0], to: [0, long], width: 150 mm, end_width: 120 mm)
+  }
+  // The flat-topped shell that carries the legs
+  pod = extrude(pod_plan, thick)
+  // Round housings for the six hip servos
+  sketch hip_plan on xy(65 mm) { hips = repeat(circle(d: 38 mm), at: [[55 mm, -130 mm], [70 mm, 0], [55 mm, 130 mm], [-55 mm, -130 mm], [-70 mm, 0], [-55 mm, 130 mm]]) }
+  hip_housings = extrude(hip_plan, thick)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame centre = place(origin: [0, 0, 65 mm + thick], z: [0, 0, 1], x: [1, 0, 0])
+  frame spotter = place(origin: [0, -78 mm, 65 mm + thick], z: [0, 0, 1], x: [1, 0, 0])
+  frame hip_lf = place(origin: [55 mm, -130 mm, 90 mm], z: [0, 0, 1], x: [0.866, -0.5, 0])
+  frame hip_lm = place(origin: [70 mm, 0, 90 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame hip_lr = place(origin: [55 mm, 130 mm, 90 mm], z: [0, 0, 1], x: [0.866, 0.5, 0])
+  frame hip_rf = place(origin: [-55 mm, -130 mm, 90 mm], z: [0, 0, 1], x: [-0.866, -0.5, 0])
+  frame hip_rm = place(origin: [-70 mm, 0, 90 mm], z: [0, 0, 1], x: [-1, 0, 0])
+  frame hip_rr = place(origin: [-55 mm, 130 mm, 90 mm], z: [0, 0, 1], x: [-0.866, 0.5, 0])
+}

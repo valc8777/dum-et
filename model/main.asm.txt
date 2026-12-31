@@ -1,0 +1,10 @@
+partdown 3
+assembly "DUM-ET" {
+  // Size model only. Front is toward -Y.
+  use legged = assembly("legged.asm")
+  joint legged_stand = fixed(world, legged.body.base, same_way: true)
+  // Size comparison only: 1800 mm (5 ft 11 in) tall figure. CC0 mesh: OpenGameArt, Shingox, "Low Poly Male Base Mesh".
+  use person = assembly("person.stl")
+  frame person_spot = place(origin: [1250 mm, 0, 0], z: [0, 0, 1], x: [-1, 0, 0])
+  joint person_stand = fixed(person_spot, person.world, same_way: true)
+}

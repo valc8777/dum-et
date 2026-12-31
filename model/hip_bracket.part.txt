@@ -1,0 +1,17 @@
+partdown 3
+part "Hip bracket" {
+  material "6061-T6"
+  color "#9a9fa4"
+  made by machine
+  or made by print, material "PETG"
+  // Two plates grip the hip servo from above and below
+  sketch plate_plan on xy(25.5 mm) { plate = slot(from: [0, 0], to: [22 mm, 0], width: 22 mm) }
+  top_plate = extrude(plate_plan, 2 mm)
+  bottom_plate = mirror(top_plate, across: xy)
+  // Upright plate that ties them together and carries the thigh servo
+  sketch back_plan on yz(31 mm) { back = rect(34 mm, 68.5 mm, center: [0, 6.75 mm], corner: 3 mm) }
+  back = extrude(back_plan, 2 mm)
+  frame hip = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame thigh = place(origin: [45 mm, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame servo_seat = place(origin: [45 mm, 0, 0], z: [0, -1, 0], x: [0, 0, -1])
+}
