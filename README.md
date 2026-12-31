@@ -89,4 +89,6 @@ These test the calculations, not a robot. Run them without `--check` to see the 
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), for the DUM-ET design, scripts and notes.
+
+**About the person figure in older versions:** the project history includes a gray person standing next to the robot (`model/person.stl.txt` and `picture.png`). It was only there to show the robot's size. It is not part of the design, and the MIT license here does not cover it. The figure is "Low Poly Male Base Mesh" by Shingox, from [OpenGameArt](https://opengameart.org/content/low-poly-male-base-mesh).
