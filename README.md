@@ -136,3 +136,7 @@ DUM-ET started from an earlier six-legged design with an arm and rails for a big
 | [flat_walk.py](flat_walk.py) | Strength, balance, weight and run time of this robot. Uses `notes/hexapod_calc.py` |
 | [notes/hexapod_calc.py](notes/hexapod_calc.py) | The leg and balance sums that `flat_walk.py` uses |
 | [phone/index.html](phone/index.html) | Demo of the phone control page |
+
+## License
+
+[MIT](LICENSE). The scale figure `model/person.stl.txt` is CC0, by Shingox.
